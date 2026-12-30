@@ -21,8 +21,9 @@ public class SecurityConfig {
   SecurityFilterChain security(HttpSecurity http, JwtService jwt, AuthMapper mapper) throws Exception {
     return http.cors(c -> {}).csrf(c -> c.disable())
       .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-      .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/login").permitAll().anyRequest().authenticated())
-      .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> res.sendError(401)))
+      .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/login", "/error").permitAll().anyRequest().authenticated())
+      .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> res.setStatus(401))
+        .accessDeniedHandler((req, res, ex) -> res.setStatus(403)))
       .addFilterBefore(new JwtFilter(jwt, mapper), UsernamePasswordAuthenticationFilter.class)
       .build();
   }
